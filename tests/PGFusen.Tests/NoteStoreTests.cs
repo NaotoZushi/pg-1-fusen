@@ -66,6 +66,51 @@ public sealed class NoteStoreTests
     }
 
     [Fact]
+    public async Task BackupService_CreatesAndRestoresBackup()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "PGFusenTests", Guid.NewGuid().ToString("N"));
+        var backupPath = Path.Combine(directory, "manual.json");
+        var service = new BackupService(Path.Combine(directory, "automatic"));
+        var note = new StickyNote { Text = "バックアップ\n復元テスト", Color = "#CFE8FF", Left = 512, Top = 240, IsAlwaysOnTop = true };
+
+        try
+        {
+            await service.SaveBackupAsync(backupPath, [note]);
+            var restored = Assert.Single(service.LoadBackup(backupPath));
+            Assert.Equal(note.Id, restored.Id);
+            Assert.Equal(note.Text, restored.Text);
+            Assert.Equal(note.Color, restored.Color);
+            Assert.Equal(note.Left, restored.Left);
+            Assert.Equal(note.Top, restored.Top);
+            Assert.True(restored.IsAlwaysOnTop);
+
+            var automaticPath = await service.CreateAutomaticBackupAsync([note]);
+            Assert.True(File.Exists(automaticPath));
+            Assert.False(service.IsAutomaticBackupDue(TimeSpan.FromHours(24)));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public void BackupService_RejectsCorruptBackup()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "PGFusenTests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "broken.json");
+        File.WriteAllText(path, "{ broken");
+        try
+        {
+            var service = new BackupService(Path.Combine(directory, "automatic"));
+            Assert.Throws<System.Text.Json.JsonException>(() => service.LoadBackup(path));
+            Assert.Equal("{ broken", File.ReadAllText(path));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
     public async Task SaveAsync_WhenEmptyCollection_LoadsAsEmpty()
     {
         var directory = Path.Combine(Path.GetTempPath(), "PGFusenTests", Guid.NewGuid().ToString("N"));
