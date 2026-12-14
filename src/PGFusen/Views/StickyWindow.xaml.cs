@@ -39,10 +39,12 @@ public partial class StickyWindow : Window
         if (e.ChangedButton != MouseButton.Left || e.ButtonState != MouseButtonState.Pressed)
             return;
 
-        // ヘッダー内のボタンやチェックボックスを押した場合はドラッグしない。
-        if (IsInteractiveElement(e.OriginalSource as DependencyObject))
+        // ヘッダー内のボタンやチェックボックスは操作を優先する。
+        // 判定範囲をヘッダー自身までに限定し、Window(Control)を誤検出しない。
+        if (IsInteractiveElement(e.OriginalSource as DependencyObject, sender as DependencyObject))
             return;
 
+        e.Handled = true;
         try
         {
             DragMove();
@@ -53,9 +55,9 @@ public partial class StickyWindow : Window
         }
     }
 
-    private static bool IsInteractiveElement(DependencyObject? element)
+    private static bool IsInteractiveElement(DependencyObject? element, DependencyObject? boundary)
     {
-        while (element is not null)
+        while (element is not null && !ReferenceEquals(element, boundary))
         {
             if (element is Control)
                 return true;
