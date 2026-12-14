@@ -1,3 +1,4 @@
+using Xunit;
 using PGFusen.Models;
 
 namespace PGFusen.Tests;
