@@ -6,12 +6,24 @@
         PreviewKeyDown="MainWindow_PreviewKeyDown">
     <DockPanel Background="#F4F5F7">
         <Border DockPanel.Dock="Top" Background="White" Padding="18">
-            <DockPanel>
-                <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <TextBlock Text="PG Fusen" FontSize="24" FontWeight="Bold" Foreground="#273142"/>
                     <TextBlock Text="付箋をまとめて管理できます" Foreground="#687386" Margin="0,4,0,0"/>
                 </StackPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                    <TextBlock Text="検索" VerticalAlignment="Center" Foreground="#687386" Margin="0,0,8,0"/>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Width="220" Height="36" Padding="9,7"
+                             VerticalContentAlignment="Center"
+                             ToolTip="付箋本文をキーワード検索します"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="バックアップ" Click="Backup_Click" Padding="12,9" Margin="6,0"/>
                     <Button Content="復元" Click="Restore_Click" Padding="12,9" Margin="6,0"/>
                     <Button Content="＋ 新しい付箋" Command="{Binding AddNoteCommand}"
@@ -19,12 +31,17 @@
                             Background="#315EFB" Foreground="White" BorderThickness="0"
                             FontWeight="SemiBold"/>
                 </StackPanel>
-            </DockPanel>
+            </Grid>
         </Border>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Notes.Count, StringFormat={}付箋：{0} 件}"
-                   Foreground="#687386" Margin="18,0,18,14"/>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="18,0,18,14">
+            <TextBlock Text="表示中：" Foreground="#687386"/>
+            <TextBlock Text="{Binding ResultCount}" Foreground="#273142" FontWeight="SemiBold"/>
+            <TextBlock Text=" / 全 " Foreground="#687386"/>
+            <TextBlock Text="{Binding TotalCount}" Foreground="#273142" FontWeight="SemiBold"/>
+            <TextBlock Text=" 件" Foreground="#687386"/>
+        </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding Notes}" Margin="18">
+            <ItemsControl ItemsSource="{Binding FilteredNotes}" Margin="18">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
