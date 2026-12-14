@@ -91,6 +91,20 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void SearchText_ActivatesGlowOnlyWhileSearchTextIsPresent()
+    {
+        var viewModel = CreateNotes();
+
+        Assert.False(viewModel.IsSearchActive);
+
+        viewModel.SearchText = "meeting";
+        Assert.True(viewModel.IsSearchActive);
+
+        viewModel.SearchText = "   ";
+        Assert.False(viewModel.IsSearchActive);
+    }
+
+    [Fact]
     public void EditingNoteText_RefreshesSearchResultsImmediately()
     {
         var viewModel = CreateNotes();
