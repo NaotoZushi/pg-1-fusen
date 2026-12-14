@@ -50,8 +50,10 @@ public sealed class NoteStore
             note.Height = double.IsFinite(note.Height) ? Math.Clamp(note.Height, 140, 2000) : 220;
             note.Left = double.IsFinite(note.Left) ? Math.Clamp(note.Left, -10000, 10000) : 120;
             note.Top = double.IsFinite(note.Top) ? Math.Clamp(note.Top, -10000, 10000) : 120;
-            if (string.IsNullOrWhiteSpace(note.Color) || note.Color.Length > 32)
+            if (!IsHexColor(note.Color))
                 note.Color = "#FFF9A6";
+            if (!IsHexColor(note.FrameColor))
+                note.FrameColor = "#374151";
             note.Text ??= string.Empty;
         }
 
@@ -100,6 +102,9 @@ public sealed class NoteStore
             _saveLock.Release();
         }
     }
+
+    private static bool IsHexColor(string? value) =>
+        value is { Length: 7 or 9 } && value[0] == '#' && value.Skip(1).All(Uri.IsHexDigit);
 
     private sealed class NoteDocument
     {

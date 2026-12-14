@@ -192,6 +192,109 @@ public sealed class MainViewModelTests
         Assert.DoesNotContain("IsSearchMatch", json);
     }
 
+
+    [Fact]
+    public void SearchNavigation_MovesForwardAndWrapsToFirstResult()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "t";
+
+        Assert.Equal("Shopping list", viewModel.SelectedSearchResult?.Text);
+        Assert.Equal(1, viewModel.CurrentSearchResultPosition);
+
+        viewModel.NextSearchResultCommand.Execute(null);
+        Assert.Equal("Team meeting at 10", viewModel.SelectedSearchResult?.Text);
+        Assert.Equal(2, viewModel.CurrentSearchResultPosition);
+
+        viewModel.NextSearchResultCommand.Execute(null);
+        Assert.Equal("Project deadline", viewModel.SelectedSearchResult?.Text);
+        Assert.Equal(3, viewModel.CurrentSearchResultPosition);
+
+        viewModel.NextSearchResultCommand.Execute(null);
+        Assert.Equal("Shopping list", viewModel.SelectedSearchResult?.Text);
+        Assert.Equal(1, viewModel.CurrentSearchResultPosition);
+    }
+
+    [Fact]
+    public void SearchNavigation_MovesBackwardAndWrapsToLastResult()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "e";
+
+        viewModel.PreviousSearchResultCommand.Execute(null);
+
+        Assert.Equal("Project deadline", viewModel.SelectedSearchResult?.Text);
+        Assert.Equal(2, viewModel.CurrentSearchResultPosition);
+    }
+
+    [Fact]
+    public void SearchNavigation_IsDisabledWithoutResultsAndClearsSelection()
+    {
+        var viewModel = CreateNotes();
+        Assert.False(viewModel.NextSearchResultCommand.CanExecute(null));
+        Assert.False(viewModel.PreviousSearchResultCommand.CanExecute(null));
+
+        viewModel.SearchText = "meeting";
+        var selected = Assert.IsType<StickyNote>(viewModel.SelectedSearchResult);
+        Assert.True(selected.IsSearchSelected);
+
+        viewModel.SearchText = "no-match";
+
+        Assert.Null(viewModel.SelectedSearchResult);
+        Assert.Equal(0, viewModel.CurrentSearchResultPosition);
+        Assert.False(selected.IsSearchSelected);
+        Assert.False(viewModel.NextSearchResultCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void SearchNavigation_PreservesSelectedNoteWhenItStillMatchesAfterEdit()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "e";
+        viewModel.NextSearchResultCommand.Execute(null);
+        var selected = viewModel.SelectedSearchResult;
+
+        viewModel.Notes[0].Text = "edited";
+        
+        Assert.Same(selected, viewModel.SelectedSearchResult);
+    }
+
+    [Fact]
+    public void SearchNavigation_SelectionIsIndependentFromMatchOnlyDisplayOption()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "meeting";
+        viewModel.ShowMatchesOnly = true;
+        viewModel.NextSearchResultCommand.Execute(null);
+
+        Assert.Single(viewModel.DisplayedNotes);
+        Assert.NotNull(viewModel.SelectedSearchResult);
+        Assert.True(viewModel.SelectedSearchResult!.IsSearchSelected);
+    }
+
+    [Fact]
+    public void FrameCustomization_PersistsColorAndShapeAndUsesSafeShapeFallback()
+    {
+        var note = new StickyNote
+        {
+            Text = "Styled",
+            FrameColor = "#EC4899",
+            FrameShape = "丸型"
+        };
+
+        Assert.Equal("#EC4899", note.FrameColor);
+        Assert.Equal("丸型", note.FrameShape);
+
+        note.FrameShape = "unknown";
+
+        Assert.Equal("角丸", note.FrameShape);
+        var json = System.Text.Json.JsonSerializer.Serialize(note);
+        Assert.Contains("FrameColor", json);
+        Assert.Contains("#EC4899", json);
+        Assert.Contains("FrameShape", json);
+        Assert.DoesNotContain("IsSearchSelected", json);
+    }
+
     private static MainViewModel CreateNotes()
     {
         var viewModel = new MainViewModel();
