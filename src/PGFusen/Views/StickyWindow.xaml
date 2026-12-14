@@ -8,7 +8,7 @@
             Background="{Binding Color}">
         <DockPanel>
             <Border DockPanel.Dock="Top" Background="#22FFFFFF" Padding="4"
-                    MouseLeftButtonDown="Header_MouseLeftButtonDown" Cursor="SizeAll">
+                    PreviewMouseLeftButtonDown="Header_MouseLeftButtonDown" Cursor="SizeAll">
                 <DockPanel>
                     <TextBlock Text="PG Fusen" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <Button Content="×" DockPanel.Dock="Right" Width="26" Height="24"
