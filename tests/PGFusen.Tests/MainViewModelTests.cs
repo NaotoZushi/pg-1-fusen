@@ -15,6 +15,7 @@ public sealed class MainViewModelTests
 
         var note = Assert.Single(viewModel.Notes);
         Assert.Equal("新しい付箋", note.Text);
+        Assert.Same(note, Assert.Single(viewModel.FilteredNotes));
     }
 
     [Fact]
@@ -28,6 +29,7 @@ public sealed class MainViewModelTests
         viewModel.DeleteNoteCommand.Execute(note);
 
         Assert.Empty(viewModel.Notes);
+        Assert.Empty(viewModel.FilteredNotes);
         Assert.False(viewModel.DeleteNoteCommand.CanExecute(note));
     }
 
@@ -41,5 +43,87 @@ public sealed class MainViewModelTests
         viewModel.DeleteNoteCommand.Execute("invalid");
 
         Assert.Single(viewModel.Notes);
+    }
+
+    [Fact]
+    public void SearchText_FiltersNotesWithoutRemovingOriginalNotes()
+    {
+        var viewModel = CreateNotes();
+
+        viewModel.SearchText = "meeting";
+
+        Assert.Equal(3, viewModel.TotalCount);
+        Assert.Equal(1, viewModel.ResultCount);
+        Assert.Equal("Team meeting at 10", Assert.Single(viewModel.FilteredNotes).Text);
+    }
+
+    [Fact]
+    public void SearchText_IsCaseInsensitiveAndTrimsWhitespace()
+    {
+        var viewModel = CreateNotes();
+
+        viewModel.SearchText = "  PROJECT  ";
+
+        Assert.Equal("Project deadline", Assert.Single(viewModel.FilteredNotes).Text);
+    }
+
+    [Fact]
+    public void SearchText_EmptyOrWhitespaceShowsAllNotes()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "meeting";
+        viewModel.SearchText = "   ";
+
+        Assert.Equal(3, viewModel.ResultCount);
+        Assert.Equal(3, viewModel.FilteredNotes.Count);
+    }
+
+    [Fact]
+    public void EditingNoteText_RefreshesSearchResultsImmediately()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "urgent";
+
+        var note = viewModel.Notes[0];
+        Assert.Empty(viewModel.FilteredNotes);
+
+        note.Text = "Urgent: call the client";
+
+        Assert.Same(note, Assert.Single(viewModel.FilteredNotes));
+    }
+
+    [Fact]
+    public void AddingAndDeletingNotes_RespectsActiveSearch()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "new";
+
+        viewModel.Notes.Add(new StickyNote { Text = "New note" });
+        Assert.Single(viewModel.FilteredNotes);
+
+        viewModel.Notes.Remove(viewModel.Notes[^1]);
+        Assert.Empty(viewModel.FilteredNotes);
+        Assert.Equal(3, viewModel.TotalCount);
+    }
+
+    [Fact]
+    public void ClearingNotes_LeavesNoStaleSearchResults()
+    {
+        var viewModel = CreateNotes();
+        viewModel.SearchText = "project";
+
+        viewModel.Notes.Clear();
+
+        Assert.Empty(viewModel.FilteredNotes);
+        Assert.Equal(0, viewModel.TotalCount);
+    }
+
+    private static MainViewModel CreateNotes()
+    {
+        var viewModel = new MainViewModel();
+        viewModel.Notes.Add(new StickyNote { Text = "Shopping list" });
+        viewModel.Notes.Add(new StickyNote { Text = "Team meeting at 10" });
+        viewModel.Notes.Add(new StickyNote { Text = "Project deadline" });
+        return viewModel;
     }
 }
