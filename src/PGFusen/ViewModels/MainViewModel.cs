@@ -25,9 +25,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (_searchText == value) return;
             _searchText = value ?? string.Empty;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsSearchActive));
             RefreshFilteredNotes();
         }
     }
+
+    /// <summary>検索条件が入力され、検索結果表示中かどうか。</summary>
+    public bool IsSearchActive => !string.IsNullOrWhiteSpace(SearchText);
 
     /// <summary>選択可能な付箋色。</summary>
     public IReadOnlyList<string> AvailableColors { get; } =

@@ -47,28 +47,74 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{Binding Color}" Width="250" Height="205" Margin="0,0,14,14"
-                                Padding="12" CornerRadius="4" BorderBrush="#C9BE75" BorderThickness="1">
-                            <DockPanel LastChildFill="True">
-                                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                                    <ComboBox ItemsSource="{Binding DataContext.AvailableColors, RelativeSource={RelativeSource AncestorType=Window}}"
-                                              SelectedItem="{Binding Color, UpdateSourceTrigger=PropertyChanged}"
-                                              ToolTip="付箋の色" Height="28" Margin="0,0,0,6"/>
-                                    <DockPanel>
-                                        <Button Content="デスクトップに表示" Click="OpenSticky_Click"
-                                                Padding="8,5" Margin="0,0,6,0"/>
-                                        <Button Content="削除"
-                                                Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}" Padding="8,5"
-                                                Background="#FCE8E8" Foreground="#9B2525"/>
-                                    </DockPanel>
-                                </StackPanel>
-                                <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
-                                         Background="Transparent" BorderThickness="0"
-                                         TextWrapping="Wrap" AcceptsReturn="True"
-                                         VerticalScrollBarVisibility="Auto" FontSize="15"/>
-                            </DockPanel>
-                        </Border>
+                        <Grid Width="260" Height="215" Margin="0,0,14,14">
+                            <Grid.Effect>
+                                <DropShadowEffect
+                                                  Color="#00E5FF"
+                                                  BlurRadius="0"
+                                                  ShadowDepth="0"
+                                                  Opacity="0"/>
+                            </Grid.Effect>
+                            <Grid.Style>
+                                <Style TargetType="{x:Type Grid}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.IsSearchActive, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                     Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="RgbGlowStoryboard">
+                                                    <Storyboard>
+                                                        <ColorAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Color)"
+                                                                                      RepeatBehavior="Forever">
+                                                            <LinearColorKeyFrame KeyTime="0:0:0" Value="#00E5FF"/>
+                                                            <LinearColorKeyFrame KeyTime="0:0:0.6" Value="#8A2BFF"/>
+                                                            <LinearColorKeyFrame KeyTime="0:0:1.2" Value="#FF168C"/>
+                                                            <LinearColorKeyFrame KeyTime="0:0:1.8" Value="#39FF14"/>
+                                                            <LinearColorKeyFrame KeyTime="0:0:2.4" Value="#00E5FF"/>
+                                                        </ColorAnimationUsingKeyFrames>
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)"
+                                                                         From="16" To="38"
+                                                                         Duration="0:0:0.65"
+                                                                         AutoReverse="True"
+                                                                         RepeatBehavior="Forever"/>
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Opacity)"
+                                                                         From="0.75" To="1"
+                                                                         Duration="0:0:0.45"
+                                                                         AutoReverse="True"
+                                                                         RepeatBehavior="Forever"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <RemoveStoryboard BeginStoryboardName="RgbGlowStoryboard"/>
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Border Background="{Binding Color}" Width="250" Height="205"
+                                    Margin="5" Padding="12" CornerRadius="4"
+                                    BorderBrush="#C9BE75" BorderThickness="1">
+                                <DockPanel LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                        <ComboBox ItemsSource="{Binding DataContext.AvailableColors, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                  SelectedItem="{Binding Color, UpdateSourceTrigger=PropertyChanged}"
+                                                  ToolTip="付箋の色" Height="28" Margin="0,0,0,6"/>
+                                        <DockPanel>
+                                            <Button Content="デスクトップに表示" Click="OpenSticky_Click"
+                                                    Padding="8,5" Margin="0,0,6,0"/>
+                                            <Button Content="削除"
+                                                    Command="{Binding DataContext.DeleteNoteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}" Padding="8,5"
+                                                    Background="#FCE8E8" Foreground="#9B2525"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                                             Background="Transparent" BorderThickness="0"
+                                             TextWrapping="Wrap" AcceptsReturn="True"
+                                             VerticalScrollBarVisibility="Auto" FontSize="15"/>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
