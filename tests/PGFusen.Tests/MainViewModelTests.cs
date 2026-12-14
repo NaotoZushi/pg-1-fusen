@@ -68,6 +68,18 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void SearchText_MatchesJapaneseText()
+    {
+        var viewModel = CreateNotes();
+        viewModel.Notes.Add(new StickyNote { Text = "明日の会議資料を準備する" });
+
+        viewModel.SearchText = "会議資料";
+
+        Assert.Equal("明日の会議資料を準備する", Assert.Single(viewModel.FilteredNotes).Text);
+        Assert.Equal(4, viewModel.TotalCount);
+    }
+
+    [Fact]
     public void SearchText_EmptyOrWhitespaceShowsAllNotes()
     {
         var viewModel = CreateNotes();
