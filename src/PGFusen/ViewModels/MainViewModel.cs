@@ -12,9 +12,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly HashSet<StickyNote> _subscribedNotes = [];
     private string _searchText = string.Empty;
+    private bool _showMatchesOnly;
 
     public ObservableCollection<StickyNote> Notes { get; } = [];
     public ObservableCollection<StickyNote> FilteredNotes { get; } = [];
+    public ObservableCollection<StickyNote> DisplayedNotes { get; } = [];
 
     /// <summary>本文検索に使用するキーワード。</summary>
     public string SearchText
@@ -30,8 +32,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>検索条件が入力され、検索結果表示中かどうか。</summary>
+    /// <summary>検索条件が入力されているかどうか。</summary>
     public bool IsSearchActive => !string.IsNullOrWhiteSpace(SearchText);
+
+    /// <summary>検索に一致した付箋だけを一覧に表示するかどうか。</summary>
+    public bool ShowMatchesOnly
+    {
+        get => _showMatchesOnly;
+        set
+        {
+            if (_showMatchesOnly == value) return;
+            _showMatchesOnly = value;
+            OnPropertyChanged();
+            RefreshDisplayedNotes();
+        }
+    }
 
     /// <summary>選択可能な付箋色。</summary>
     public IReadOnlyList<string> AvailableColors { get; } =
@@ -78,13 +93,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (e.Action == NotifyCollectionChangedAction.Reset)
         {
             foreach (var note in _subscribedNotes)
+            {
                 note.PropertyChanged -= Note_PropertyChanged;
+                note.IsSearchMatch = false;
+            }
             _subscribedNotes.Clear();
         }
         else if (e.OldItems is not null)
         {
             foreach (StickyNote note in e.OldItems)
+            {
+                note.IsSearchMatch = false;
                 Unsubscribe(note);
+            }
         }
 
         if (e.NewItems is not null)
@@ -95,6 +116,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         RefreshFilteredNotes();
         OnPropertyChanged(nameof(Notes));
+        OnPropertyChanged(nameof(TotalCount));
     }
 
     private void Subscribe(StickyNote note)
@@ -118,20 +140,39 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void RefreshFilteredNotes()
     {
         var keyword = SearchText.Trim();
-        var matches = string.IsNullOrEmpty(keyword)
-            ? Notes.ToList()
-            : Notes.Where(note => note.Text.Contains(keyword, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        var matches = new List<StickyNote>();
+
+        foreach (var note in Notes)
+        {
+            var isMatch = !string.IsNullOrEmpty(keyword)
+                && note.Text.Contains(keyword, StringComparison.CurrentCultureIgnoreCase);
+            note.IsSearchMatch = isMatch;
+
+            if (string.IsNullOrEmpty(keyword) || isMatch)
+                matches.Add(note);
+        }
 
         FilteredNotes.Clear();
         foreach (var note in matches)
             FilteredNotes.Add(note);
 
+        RefreshDisplayedNotes();
         OnPropertyChanged(nameof(FilteredNotes));
         OnPropertyChanged(nameof(ResultCount));
         OnPropertyChanged(nameof(TotalCount));
     }
 
-    /// <summary>検索条件に一致した付箋の件数。</summary>
+    private void RefreshDisplayedNotes()
+    {
+        var source = ShowMatchesOnly && IsSearchActive ? FilteredNotes : Notes;
+        DisplayedNotes.Clear();
+        foreach (var note in source)
+            DisplayedNotes.Add(note);
+
+        OnPropertyChanged(nameof(DisplayedNotes));
+    }
+
+    /// <summary>検索語に一致する付箋の件数。</summary>
     public int ResultCount => FilteredNotes.Count;
 
     /// <summary>登録されている付箋の総件数。</summary>
