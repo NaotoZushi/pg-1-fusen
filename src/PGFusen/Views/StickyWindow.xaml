@@ -2,11 +2,13 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="付箋" Width="260" Height="220" MinWidth="180" MinHeight="140"
-        WindowStyle="None" ResizeMode="CanResizeWithGrip" Background="#FFF9A6"
+        WindowStyle="None" ResizeMode="CanResizeWithGrip" Background="Transparent"
         ShowInTaskbar="False">
-    <Border BorderBrush="#D8C95A" BorderThickness="1" Padding="8">
+    <Border BorderBrush="#B7A94D" BorderThickness="1" Padding="8"
+            Background="{Binding Color}">
         <DockPanel>
-            <Border DockPanel.Dock="Top" Background="#FFE978" Padding="4" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <Border DockPanel.Dock="Top" Background="#22FFFFFF" Padding="4"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <DockPanel>
                     <TextBlock Text="PG Fusen" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <Button Content="×" DockPanel.Dock="Right" Width="26" Height="24"
