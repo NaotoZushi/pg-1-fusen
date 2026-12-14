@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace PGFusen.Models;
 
@@ -13,6 +14,7 @@ public sealed class StickyNote : INotifyPropertyChanged
     private double _width = 260;
     private double _height = 220;
     private bool _isAlwaysOnTop;
+    private bool _isSearchMatch;
 
     public Guid Id { get; init; } = Guid.NewGuid();
 
@@ -23,6 +25,10 @@ public sealed class StickyNote : INotifyPropertyChanged
     public double Width { get => _width; set => SetField(ref _width, Math.Max(180, value)); }
     public double Height { get => _height; set => SetField(ref _height, Math.Max(140, value)); }
     public bool IsAlwaysOnTop { get => _isAlwaysOnTop; set => SetField(ref _isAlwaysOnTop, value); }
+
+    /// <summary>現在の検索語に一致するか。表示専用で保存対象には含めない。</summary>
+    [JsonIgnore]
+    public bool IsSearchMatch { get => _isSearchMatch; set => SetField(ref _isSearchMatch, value); }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
