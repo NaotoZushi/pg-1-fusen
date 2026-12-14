@@ -25,10 +25,13 @@
                     <DataTemplate>
                         <Border Background="#FFF9A6" Width="220" Height="170" Margin="0,0,14,14"
                                 Padding="12" CornerRadius="4" BorderBrush="#E7D96A" BorderThickness="1">
-                            <DockPanel LastChildFill="True">\n                                <Button DockPanel.Dock="Bottom" Content="デスクトップに表示" Click="OpenSticky_Click" Margin="0,8,0,0" Padding="6,4"/>\n                                <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                            <DockPanel LastChildFill="True">
+                                <Button DockPanel.Dock="Bottom" Content="デスクトップに表示" Click="OpenSticky_Click" Margin="0,8,0,0" Padding="6,4"/>
+                                <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                                      Background="Transparent" BorderThickness="0"
                                      TextWrapping="Wrap" AcceptsReturn="True"
-                                     VerticalScrollBarVisibility="Auto" FontSize="15"/>\n                            </DockPanel>
+                                     VerticalScrollBarVisibility="Auto" FontSize="15"/>
+                            </DockPanel>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
