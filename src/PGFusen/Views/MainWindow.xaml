@@ -10,10 +10,14 @@
                     <TextBlock Text="PG Fusen" FontSize="24" FontWeight="Bold" Foreground="#273142"/>
                     <TextBlock Text="付箋をまとめて管理できます" Foreground="#687386" Margin="0,4,0,0"/>
                 </StackPanel>
-                <Button Content="＋ 新しい付箋" Command="{Binding AddNoteCommand}"
-                        DockPanel.Dock="Right" Padding="18,10" Margin="12,0,0,0"
-                        Background="#315EFB" Foreground="White" BorderThickness="0"
-                        FontWeight="SemiBold"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="バックアップ" Click="Backup_Click" Padding="12,9" Margin="6,0"/>
+                    <Button Content="復元" Click="Restore_Click" Padding="12,9" Margin="6,0"/>
+                    <Button Content="＋ 新しい付箋" Command="{Binding AddNoteCommand}"
+                            Padding="18,10" Margin="6,0,0,0"
+                            Background="#315EFB" Foreground="White" BorderThickness="0"
+                            FontWeight="SemiBold"/>
+                </StackPanel>
             </DockPanel>
         </Border>
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Notes.Count, StringFormat={}付箋：{0} 件}"
