@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using PGFusen.Models;
@@ -50,6 +51,24 @@ public partial class MainWindow : Window
         _backupTimer.Tick += BackupTimer_Tick;
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+    }
+
+    private async void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.Control)
+            return;
+
+        if (e.Key == Key.N)
+        {
+            _viewModel.AddNoteCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.S)
+        {
+            _saveTimer.Stop();
+            await SaveNotesAsync();
+            e.Handled = true;
+        }
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
