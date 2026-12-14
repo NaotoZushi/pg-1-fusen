@@ -1,0 +1,22 @@
+<Window x:Class="PGFusen.Views.StickyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="付箋" Width="260" Height="220" MinWidth="180" MinHeight="140"
+        WindowStyle="None" ResizeMode="CanResizeWithGrip" Background="#FFF9A6"
+        ShowInTaskbar="False">
+    <Border BorderBrush="#D8C95A" BorderThickness="1" Padding="8">
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Background="#FFE978" Padding="4" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <DockPanel>
+                    <TextBlock Text="PG Fusen" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button Content="×" DockPanel.Dock="Right" Width="26" Height="24"
+                            Click="Close_Click" Background="Transparent" BorderThickness="0"/>
+                </DockPanel>
+            </Border>
+            <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                     Background="Transparent" BorderThickness="0" Margin="2,8,2,2"
+                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     FontSize="15"/>
+        </DockPanel>
+    </Border>
+</Window>
