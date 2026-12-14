@@ -52,42 +52,40 @@
                     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate.Triggers>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsSearchMatch}" Value="True">
+                        <DataTrigger.EnterActions>
+                            <BeginStoryboard x:Name="EdgeRgbStoryboard">
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="GlowRotation"
+                                                     Storyboard.TargetProperty="Angle"
+                                                     From="0" To="360"
+                                                     Duration="0:0:1.4"
+                                                     RepeatBehavior="Forever"/>
+                                    <DoubleAnimation Storyboard.TargetName="GlowFrame"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     From="0.7" To="1"
+                                                     Duration="0:0:0.45"
+                                                     AutoReverse="True"
+                                                     RepeatBehavior="Forever"/>
+                                    <DoubleAnimation Storyboard.TargetName="GlowShadow"
+                                                     Storyboard.TargetProperty="BlurRadius"
+                                                     From="12" To="25"
+                                                     Duration="0:0:0.7"
+                                                     AutoReverse="True"
+                                                     RepeatBehavior="Forever"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </DataTrigger.EnterActions>
+                        <DataTrigger.ExitActions>
+                            <RemoveStoryboard BeginStoryboardName="EdgeRgbStoryboard"/>
+                        </DataTrigger.ExitActions>
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+                    </DataTemplate.Triggers>
                         <Grid Width="260" Height="215" Margin="0,0,14,14">
-                            <Grid.Style>
-                                <Style TargetType="{x:Type Grid}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSearchMatch}" Value="True">
-                                            <DataTrigger.EnterActions>
-                                                <BeginStoryboard x:Name="EdgeRgbStoryboard">
-                                                    <Storyboard>
-                                                        <DoubleAnimation Storyboard.TargetName="GlowRotation"
-                                                                         Storyboard.TargetProperty="Angle"
-                                                                         From="0" To="360"
-                                                                         Duration="0:0:1.4"
-                                                                         RepeatBehavior="Forever"/>
-                                                        <DoubleAnimation Storyboard.TargetName="GlowFrame"
-                                                                         Storyboard.TargetProperty="Opacity"
-                                                                         From="0.7" To="1"
-                                                                         Duration="0:0:0.45"
-                                                                         AutoReverse="True"
-                                                                         RepeatBehavior="Forever"/>
-                                                        <DoubleAnimation Storyboard.TargetName="GlowShadow"
-                                                                         Storyboard.TargetProperty="BlurRadius"
-                                                                         From="12" To="25"
-                                                                         Duration="0:0:0.7"
-                                                                         AutoReverse="True"
-                                                                         RepeatBehavior="Forever"/>
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </DataTrigger.EnterActions>
-                                            <DataTrigger.ExitActions>
-                                                <RemoveStoryboard BeginStoryboardName="EdgeRgbStoryboard"/>
-                                            </DataTrigger.ExitActions>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Grid.Style>
+               </Grid.Style>
                             <Border x:Name="GlowFrame" Width="260" Height="215"
                                     CornerRadius="7" BorderThickness="3"
                                     Background="Transparent" Opacity="0"
