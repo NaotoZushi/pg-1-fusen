@@ -49,7 +49,7 @@
                     <DataTemplate>
                         <Grid Width="260" Height="215" Margin="0,0,14,14">
                             <Grid.Effect>
-                                <DropShadowEffect x:Name="GlowEffect"
+                                <DropShadowEffect
                                                   Color="#00E5FF"
                                                   BlurRadius="0"
                                                   ShadowDepth="0"
@@ -63,8 +63,7 @@
                                             <DataTrigger.EnterActions>
                                                 <BeginStoryboard x:Name="RgbGlowStoryboard">
                                                     <Storyboard>
-                                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="GlowEffect"
-                                                                                      Storyboard.TargetProperty="Color"
+                                                        <ColorAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Color)"
                                                                                       RepeatBehavior="Forever">
                                                             <LinearColorKeyFrame KeyTime="0:0:0" Value="#00E5FF"/>
                                                             <LinearColorKeyFrame KeyTime="0:0:0.6" Value="#8A2BFF"/>
@@ -72,14 +71,12 @@
                                                             <LinearColorKeyFrame KeyTime="0:0:1.8" Value="#39FF14"/>
                                                             <LinearColorKeyFrame KeyTime="0:0:2.4" Value="#00E5FF"/>
                                                         </ColorAnimationUsingKeyFrames>
-                                                        <DoubleAnimation Storyboard.TargetName="GlowEffect"
-                                                                         Storyboard.TargetProperty="BlurRadius"
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)"
                                                                          From="16" To="38"
                                                                          Duration="0:0:0.65"
                                                                          AutoReverse="True"
                                                                          RepeatBehavior="Forever"/>
-                                                        <DoubleAnimation Storyboard.TargetName="GlowEffect"
-                                                                         Storyboard.TargetProperty="Opacity"
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Opacity)"
                                                                          From="0.75" To="1"
                                                                          Duration="0:0:0.45"
                                                                          AutoReverse="True"
