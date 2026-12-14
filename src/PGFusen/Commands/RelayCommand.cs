@@ -2,10 +2,31 @@ using System.Windows.Input;
 
 namespace PGFusen.Commands;
 
-public sealed class RelayCommand(Action execute, Func<bool>? canExecute = null) : ICommand
+/// <summary>引数なし・ありの処理を扱う簡易コマンド。</summary>
+public sealed class RelayCommand : ICommand
 {
+    private readonly Action<object?> _execute;
+    private readonly Predicate<object?>? _canExecute;
+
+    public RelayCommand(Action execute, Func<bool>? canExecute = null)
+    {
+        ArgumentNullException.ThrowIfNull(execute);
+        _execute = _ => execute();
+        _canExecute = canExecute is null ? null : _ => canExecute();
+    }
+
+    public RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
+    {
+        ArgumentNullException.ThrowIfNull(execute);
+        _execute = execute;
+        _canExecute = canExecute;
+    }
+
     public event EventHandler? CanExecuteChanged;
-    public bool CanExecute(object? parameter) => canExecute?.Invoke() ?? true;
-    public void Execute(object? parameter) => execute();
+
+    public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
+
+    public void Execute(object? parameter) => _execute(parameter);
+
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
