@@ -31,12 +31,18 @@
                 </DockPanel>
             </Border>
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="2,6,2,0">
-                <ComboBox ItemsSource="{Binding DataContext.AvailableFrameColors, RelativeSource={RelativeSource AncestorType=Window}}"
-                          SelectedItem="{Binding FrameColor, UpdateSourceTrigger=PropertyChanged}"
-                          ToolTip="外枠の色" Width="105" Height="27" Margin="0,0,6,0"/>
-                <ComboBox ItemsSource="{Binding DataContext.AvailableFrameShapes, RelativeSource={RelativeSource AncestorType=Window}}"
-                          SelectedItem="{Binding FrameShape, UpdateSourceTrigger=PropertyChanged}"
-                          ToolTip="外枠の形" Width="105" Height="27"/>
+                <ComboBox SelectedValuePath="Content" SelectedValue="{Binding FrameColor, UpdateSourceTrigger=PropertyChanged}"
+                          ToolTip="外枠の色" Width="105" Height="27" Margin="0,0,6,0">
+                    <ComboBoxItem Content="#374151"/><ComboBoxItem Content="#FFFFFF"/>
+                    <ComboBoxItem Content="#EF4444"/><ComboBoxItem Content="#F97316"/>
+                    <ComboBoxItem Content="#EAB308"/><ComboBoxItem Content="#22C55E"/>
+                    <ComboBoxItem Content="#06B6D4"/><ComboBoxItem Content="#3B82F6"/>
+                    <ComboBoxItem Content="#8B5CF6"/><ComboBoxItem Content="#EC4899"/>
+                </ComboBox>
+                <ComboBox SelectedValuePath="Content" SelectedValue="{Binding FrameShape, UpdateSourceTrigger=PropertyChanged}"
+                          ToolTip="外枠の形" Width="105" Height="27">
+                    <ComboBoxItem Content="角丸"/><ComboBoxItem Content="角型"/><ComboBoxItem Content="丸型"/>
+                </ComboBox>
             </StackPanel>
             <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                      Background="Transparent" BorderThickness="0" Margin="2,8,2,2"
