@@ -197,7 +197,7 @@ public sealed class MainViewModelTests
     public void SearchNavigation_MovesForwardAndWrapsToFirstResult()
     {
         var viewModel = CreateNotes();
-        viewModel.SearchText = "e";
+        viewModel.SearchText = "t";
 
         Assert.Equal("Shopping list", viewModel.SelectedSearchResult?.Text);
         Assert.Equal(1, viewModel.CurrentSearchResultPosition);
