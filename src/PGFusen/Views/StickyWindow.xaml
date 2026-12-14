@@ -8,10 +8,9 @@
             Background="{Binding Color}">
         <DockPanel>
             <Border DockPanel.Dock="Top" Background="#22FFFFFF" Padding="4"
->
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown" Cursor="SizeAll">
                 <DockPanel>
-                    <TextBlock Text="PG Fusen" FontWeight="SemiBold" VerticalAlignment="Center"
-                               MouseLeftButtonDown="Header_MouseLeftButtonDown"/>
+                    <TextBlock Text="PG Fusen" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <Button Content="×" DockPanel.Dock="Right" Width="26" Height="24"
                             Click="Close_Click" Background="Transparent" BorderThickness="0"/>
                     <CheckBox Content="最前面" DockPanel.Dock="Right" Margin="0,0,10,0"
