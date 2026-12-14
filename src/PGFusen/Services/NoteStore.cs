@@ -9,6 +9,7 @@ public sealed class NoteStore
     private const int CurrentSchemaVersion = 1;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private readonly string _filePath;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
 
     public NoteStore(string? filePath = null)
     {
@@ -61,38 +62,48 @@ public sealed class NoteStore
     {
         ArgumentNullException.ThrowIfNull(notes);
 
-        var directory = Path.GetDirectoryName(_filePath)
-            ?? throw new InvalidOperationException("保存先ディレクトリを特定できません。");
-        Directory.CreateDirectory(directory);
-
-        var document = new NoteDocument
-        {
-            SchemaVersion = CurrentSchemaVersion,
-            Notes = notes.ToList()
-        };
-
-        var temporaryPath = _filePath + ".tmp";
+        await _saveLock.WaitAsync(cancellationToken);
         try
         {
-            await using (var stream = new FileStream(
-                temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None,
-                4096, FileOptions.Asynchronous))
-            {
-                await JsonSerializer.SerializeAsync(stream, document, JsonOptions, cancellationToken);
-                await stream.FlushAsync(cancellationToken);
-            }
+            var directory = Path.GetDirectoryName(_filePath)
+                ?? throw new InvalidOperationException("保存先ディレクトリを特定できません。");
+            Directory.CreateDirectory(directory);
 
-            File.Move(temporaryPath, _filePath, true);
+            var document = new NoteDocument
+            {
+                SchemaVersion = CurrentSchemaVersion,
+                Notes = notes.ToList()
+            };
+
+            var temporaryPath = _filePath + ".tmp";
+            try
+            {
+                await using (var stream = new FileStream(
+                    temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None,
+                    4096, FileOptions.Asynchronous))
+                {
+                    await JsonSerializer.SerializeAsync(stream, document, JsonOptions, cancellationToken);
+                    await stream.FlushAsync(cancellationToken);
+                }
+
+                File.Move(temporaryPath, _filePath, true);
+            }
+            finally
+            {
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
         }
         finally
         {
-            if (File.Exists(temporaryPath))
-                File.Delete(temporaryPath);
+            _saveLock.Release();
         }
     }
 
     private sealed class NoteDocument
     {
+        public NoteDocument() { }
+
         public int SchemaVersion { get; set; }
         public List<StickyNote>? Notes { get; set; } = [];
     }
