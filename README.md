@@ -5,7 +5,7 @@ Windows 標準の付箋アプリを参考にした、C# / WPF 製のデスクト
 ## 開発環境
 - Windows 10 / 11
 - Visual Studio 2022（.NET デスクトップ開発）
-- .NET 10 SDK
+- .NET 9 SDK
 
 ## ビルド
 ```powershell
@@ -13,6 +13,13 @@ dotnet restore PG-Fusen.sln
 dotnet build PG-Fusen.sln --configuration Release
 dotnet test PG-Fusen.sln --configuration Release
 ```
+
+## データ保存
+付箋データは次の場所にJSON形式で自動保存されます。
+
+`%LOCALAPPDATA%\PGFusen\notes.json`
+
+本文・色・位置・サイズ・最前面設定の変更は約0.7秒間まとめて保存され、アプリ終了時にも保存します。起動時に前回の付箋を復元します。保存データにはスキーマバージョンを付与し、一時ファイルへの書き込み完了後に置き換えます。読み込みに失敗した場合は元データを上書きせず、エラーを表示します。
 
 ## 現在の実装状況
 - [x] WPF ソリューションと MVVM の基礎構成
@@ -22,10 +29,10 @@ dotnet test PG-Fusen.sln --configuration Release
 - [x] 付箋の削除
 - [x] 独立付箋ウィンドウの表示・ドラッグ移動・サイズ変更
 - [x] 付箋単位の最前面表示切り替え
-- [ ] 自動保存・起動時復元
+- [x] JSON形式の自動保存・起動時復元
 - [ ] 手動バックアップ・復元
-- [ ] 自動バックアップ
-- [ ] GitHub Actions の初回成功確認
+- [ ] 定期的な自動バックアップ
+- [ ] GitHub Actions の .NET 9 ビルド・テスト成功確認
 
 ## 操作
 1. 「＋ 新しい付箋」で付箋を追加します。
