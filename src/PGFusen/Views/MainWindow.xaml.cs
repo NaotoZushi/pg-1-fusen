@@ -105,7 +105,16 @@ public partial class MainWindow : Window
         ScheduleSave();
     }
 
-    private void Note_PropertyChanged(object? sender, PropertyChangedEventArgs e) => ScheduleSave();
+    private void Note_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null ||
+            e.PropertyName is nameof(StickyNote.Text) or nameof(StickyNote.Color) or
+                nameof(StickyNote.FrameColor) or nameof(StickyNote.FrameShape) or
+                nameof(StickyNote.Left) or nameof(StickyNote.Top) or
+                nameof(StickyNote.Width) or nameof(StickyNote.Height) or
+                nameof(StickyNote.IsAlwaysOnTop))
+            ScheduleSave();
+    }
     private void ScheduleSave()
     {
         if (!_persistenceEnabled || _isClosing) return;
