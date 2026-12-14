@@ -104,9 +104,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
             parameter => { if (parameter is StickyNote note) Notes.Remove(note); },
             parameter => parameter is StickyNote note && Notes.Contains(note));
         PreviousSearchResultCommand = new RelayCommand(
-            () => MoveSearchSelection(-1), () => ResultCount > 0);
+            () => MoveSearchSelection(-1), () => IsSearchActive && ResultCount > 0);
         NextSearchResultCommand = new RelayCommand(
-            () => MoveSearchSelection(1), () => ResultCount > 0);
+            () => MoveSearchSelection(1), () => IsSearchActive && ResultCount > 0);
     }
 
     private void AddNote()
@@ -198,7 +198,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void MoveSearchSelection(int direction)
     {
-        if (FilteredNotes.Count == 0) return;
+        if (!IsSearchActive || FilteredNotes.Count == 0) return;
         var currentIndex = SelectedSearchResult is null ? -1 : FilteredNotes.IndexOf(SelectedSearchResult);
         var nextIndex = currentIndex < 0
             ? (direction > 0 ? 0 : FilteredNotes.Count - 1)
