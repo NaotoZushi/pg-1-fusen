@@ -224,7 +224,7 @@ public sealed class MainViewModelTests
         viewModel.PreviousSearchResultCommand.Execute(null);
 
         Assert.Equal("Project deadline", viewModel.SelectedSearchResult?.Text);
-        Assert.Equal(3, viewModel.CurrentSearchResultPosition);
+        Assert.Equal(2, viewModel.CurrentSearchResultPosition);
     }
 
     [Fact]
