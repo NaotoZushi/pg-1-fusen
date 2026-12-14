@@ -40,7 +40,7 @@ dotnet test PG-Fusen.sln --configuration Release
 - [x] 検索ヒット付箋のみ表示するオプション
 - [x] 検索結果の前後移動（末尾・先頭の循環、現在位置表示）
 - [x] 付箋外枠の色・形状カスタマイズ（10色・角丸／角型／丸型）
-- [ ] GitHub Actions の .NET 9 ビルド・テスト成功確認
+- [x] GitHub Actions の .NET 9 ビルド・テスト成功確認（Release、警告0件、テスト34件成功）
 
 ## 操作
 1. 「＋ 新しい付箋」で付箋を追加します。
