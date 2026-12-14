@@ -1,6 +1,9 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using PGFusen.Models;
 
 namespace PGFusen.Views;
@@ -33,7 +36,36 @@ public partial class StickyWindow : Window
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+        if (e.ChangedButton != MouseButton.Left || e.ButtonState != MouseButtonState.Pressed)
+            return;
+
+        // ヘッダー内のボタンやチェックボックスを押した場合はドラッグしない。
+        if (IsInteractiveElement(e.OriginalSource as DependencyObject))
+            return;
+
+        try
+        {
+            DragMove();
+        }
+        catch (InvalidOperationException)
+        {
+            // マウスボタンが離れた場合など、DragMove を開始できない状況は無視する。
+        }
+    }
+
+    private static bool IsInteractiveElement(DependencyObject? element)
+    {
+        while (element is not null)
+        {
+            if (element is Control)
+                return true;
+
+            element = element is Visual or Visual3D
+                ? VisualTreeHelper.GetParent(element)
+                : LogicalTreeHelper.GetParent(element);
+        }
+
+        return false;
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
