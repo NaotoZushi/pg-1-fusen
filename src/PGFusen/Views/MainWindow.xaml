@@ -16,12 +16,18 @@
                     <TextBlock Text="PG Fusen" FontSize="24" FontWeight="Bold" Foreground="#273142"/>
                     <TextBlock Text="付箋をまとめて管理できます" Foreground="#687386" Margin="0,4,0,0"/>
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
-                    <TextBlock Text="検索" VerticalAlignment="Center" Foreground="#687386" Margin="0,0,8,0"/>
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                             Width="220" Height="36" Padding="9,7"
-                             VerticalContentAlignment="Center"
-                             ToolTip="付箋本文をキーワード検索します"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="検索" VerticalAlignment="Center" Foreground="#687386" Margin="0,0,8,0"/>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="200" Height="36" Padding="9,7"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="付箋本文をキーワード検索します"/>
+                    </StackPanel>
+                    <CheckBox Content="ヒットした付箋のみ表示"
+                              IsChecked="{Binding ShowMatchesOnly, UpdateSourceTrigger=PropertyChanged}"
+                              Margin="48,7,0,0"
+                              ToolTip="チェックを外すと検索に一致しない付箋も表示します"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="バックアップ" Click="Backup_Click" Padding="12,9" Margin="6,0"/>
@@ -34,63 +40,77 @@
             </Grid>
         </Border>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="18,0,18,14">
-            <TextBlock Text="表示中：" Foreground="#687386"/>
+            <TextBlock Text="ヒット：" Foreground="#687386"/>
             <TextBlock Text="{Binding ResultCount}" Foreground="#273142" FontWeight="SemiBold"/>
             <TextBlock Text=" / 全 " Foreground="#687386"/>
             <TextBlock Text="{Binding TotalCount}" Foreground="#273142" FontWeight="SemiBold"/>
             <TextBlock Text=" 件" Foreground="#687386"/>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding FilteredNotes}" Margin="18">
+            <ItemsControl ItemsSource="{Binding DisplayedNotes}" Margin="18">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Grid Width="260" Height="215" Margin="0,0,14,14">
-                            <Grid.Effect>
-                                <DropShadowEffect
-                                                  Color="#00E5FF"
-                                                  BlurRadius="0"
-                                                  ShadowDepth="0"
-                                                  Opacity="0"/>
-                            </Grid.Effect>
                             <Grid.Style>
                                 <Style TargetType="{x:Type Grid}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding DataContext.IsSearchActive, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                     Value="True">
+                                        <DataTrigger Binding="{Binding IsSearchMatch}" Value="True">
                                             <DataTrigger.EnterActions>
-                                                <BeginStoryboard x:Name="RgbGlowStoryboard">
+                                                <BeginStoryboard x:Name="EdgeRgbStoryboard">
                                                     <Storyboard>
-                                                        <ColorAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Color)"
-                                                                                      RepeatBehavior="Forever">
-                                                            <LinearColorKeyFrame KeyTime="0:0:0" Value="#00E5FF"/>
-                                                            <LinearColorKeyFrame KeyTime="0:0:0.6" Value="#8A2BFF"/>
-                                                            <LinearColorKeyFrame KeyTime="0:0:1.2" Value="#FF168C"/>
-                                                            <LinearColorKeyFrame KeyTime="0:0:1.8" Value="#39FF14"/>
-                                                            <LinearColorKeyFrame KeyTime="0:0:2.4" Value="#00E5FF"/>
-                                                        </ColorAnimationUsingKeyFrames>
-                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)"
-                                                                         From="16" To="38"
-                                                                         Duration="0:0:0.65"
+                                                        <DoubleAnimation Storyboard.TargetName="GlowRotation"
+                                                                         Storyboard.TargetProperty="Angle"
+                                                                         From="0" To="360"
+                                                                         Duration="0:0:1.4"
+                                                                         RepeatBehavior="Forever"/>
+                                                        <DoubleAnimation Storyboard.TargetName="GlowFrame"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         From="0.7" To="1"
+                                                                         Duration="0:0:0.45"
                                                                          AutoReverse="True"
                                                                          RepeatBehavior="Forever"/>
-                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.Opacity)"
-                                                                         From="0.75" To="1"
-                                                                         Duration="0:0:0.45"
+                                                        <DoubleAnimation Storyboard.TargetName="GlowShadow"
+                                                                         Storyboard.TargetProperty="BlurRadius"
+                                                                         From="12" To="25"
+                                                                         Duration="0:0:0.7"
                                                                          AutoReverse="True"
                                                                          RepeatBehavior="Forever"/>
                                                     </Storyboard>
                                                 </BeginStoryboard>
                                             </DataTrigger.EnterActions>
                                             <DataTrigger.ExitActions>
-                                                <RemoveStoryboard BeginStoryboardName="RgbGlowStoryboard"/>
+                                                <RemoveStoryboard BeginStoryboardName="EdgeRgbStoryboard"/>
                                             </DataTrigger.ExitActions>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Grid.Style>
+                            <Border x:Name="GlowFrame" Width="260" Height="215"
+                                    CornerRadius="7" BorderThickness="3"
+                                    Background="Transparent" Opacity="0"
+                                    IsHitTestVisible="False">
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#00E5FF" Offset="0.00"/>
+                                        <GradientStop Color="#245BFF" Offset="0.20"/>
+                                        <GradientStop Color="#A020F0" Offset="0.40"/>
+                                        <GradientStop Color="#FF168C" Offset="0.60"/>
+                                        <GradientStop Color="#39FF14" Offset="0.80"/>
+                                        <GradientStop Color="#00E5FF" Offset="1.00"/>
+                                        <LinearGradientBrush.Transform>
+                                            <RotateTransform x:Name="GlowRotation"
+                                                             CenterX="0.5" CenterY="0.5"/>
+                                        </LinearGradientBrush.Transform>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name="GlowShadow" Color="#00E5FF"
+                                                      BlurRadius="12" ShadowDepth="0" Opacity="0.95"/>
+                                </Border.Effect>
+                            </Border>
                             <Border Background="{Binding Color}" Width="250" Height="205"
                                     Margin="5" Padding="12" CornerRadius="4"
                                     BorderBrush="#C9BE75" BorderThickness="1">
